@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import json
 from collections.abc import Mapping
 from typing import Any
 
@@ -35,6 +37,19 @@ from .graph import (
 )
 
 _LIST = TextSelector(TextSelectorConfig(multiple=True))
+
+
+def _token_user(access_token: str) -> str:
+    """User principal name from the access token claims (no User.Read scope is requested)."""
+    try:
+        payload = access_token.split(".")[1]
+        claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+    except (IndexError, ValueError):
+        return ""
+    for key in ("upn", "preferred_username", "unique_name", "email"):
+        if value := claims.get(key):
+            return str(value).lower()
+    return ""
 
 
 def _clean(values: list[str] | None) -> list[str]:
@@ -253,17 +268,7 @@ class Ms365OptionsFlow(OptionsFlow):
     async def _finish_signin(self, token: dict[str, Any]) -> ConfigFlowResult:
         from . import token_store
 
-        session = async_get_clientsession(self.hass)
-        try:
-            async with session.get(
-                "https://graph.microsoft.com/v1.0/me?$select=userPrincipalName",
-                headers={"Authorization": f"Bearer {token['access_token']}"},
-                timeout=aiohttp.ClientTimeout(total=30),
-            ) as resp:
-                me = await resp.json(content_type=None)
-        except (aiohttp.ClientError, TimeoutError):
-            return self.async_abort(reason="cannot_connect")
-        upn = str(me.get("userPrincipalName", "")).lower()
+        upn = _token_user(token["access_token"])
         if not upn:
             return self.async_abort(reason="signin_failed")
         await token_store(self.hass, self.config_entry.entry_id).async_save(

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.3
+
+- Fix: the write sign-in read the user from Graph `/me`, which the To Do scope does not allow. It now reads the user from the token claims.
+
 ## 2026.12.2
 
 - Optional To Do writes (create, update, complete, delete) through a delegated device code sign-in kept separate from the app-only read path.
