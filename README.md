@@ -121,3 +121,5 @@ The integration requests a token from the Microsoft identity platform with the c
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+The integration icon is an original drawing by Emkraan, covered by the same Apache-2.0 license.

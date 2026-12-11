@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.5
+
+- Replaced the integration icon with an original drawing (the previous one resembled a Microsoft product logo, which this project has no right to ship).
+
 ## 2026.12.4
 
 - After a To Do write the lists refresh again 30 and 90 seconds later, because Graph's app-only reads lag delegated writes by up to a minute.
