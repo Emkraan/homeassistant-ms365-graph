@@ -73,7 +73,7 @@ Microsoft Graph does not allow app-only writes to To Do (the Application column 
 
 1. Register a single-tenant public client app (no secret, no redirect URI) with delegated `Tasks.ReadWrite` and `offline_access`, and allow public client flows.
 2. Open the integration, choose Configure, then Sign in for To Do writes. Enter the client ID, open the shown address on any device, enter the code and consent as that user, then press Submit.
-3. That user's To Do lists become writable. Other users' lists stay read-only.
+3. The signed-in user is read from the token claims, so no permission beyond To Do is needed. That user's To Do lists become writable. Other users' lists stay read-only.
 
 The refresh token is stored in Home Assistant's `.storage` (not in the config entry), refreshed daily so its 90-day sliding window never lapses, and rotated tokens are saved immediately. Only `invalid_grant` and `interaction_required` raise the "To Do write sign-in expired" repair. Network errors and Conditional Access blocks (AADSTS53003) are treated as transient: the token is kept and retried. Reads keep working whenever the write credential is down, and a failed write raises an error in the service call.
 
