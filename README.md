@@ -31,7 +31,7 @@ Calendars and To Do lists from Microsoft 365, read with an app registration inst
 
 - Signs in as an Entra app registration (client credentials), so tokens never expire from a user session ending.
 - One calendar entity per calendar of every mailbox you list, shared mailboxes included.
-- Read-only To Do list entities per user you list.
+- To Do list entities per user you list. Reads are app-only. Optional: add, edit, complete and delete items for one signed-in user (see To Do writes).
 - Handles Graph throttling (honours `Retry-After`) and refreshes its own access token.
 - A reauth prompt when the client secret expires, and a repair card only when Graph really refuses access.
 - No third-party Python dependencies.
@@ -64,7 +64,20 @@ To limit calendar access to specific mailboxes, do not grant `Calendars.Read` in
 | Platform | Entity | Notes |
 |---|---|---|
 | calendar | one per calendar | Name is the mailbox name plus the calendar name. State is on while an event is running. |
-| todo | one per To Do list | Read-only. Shows open tasks. |
+| todo | one per To Do list | Shows open tasks. Writable (create, update, complete, delete) for the user who signed in for writes. |
+| sensor | To Do write credential | Diagnostic: `ok`, `transient` (retrying) or `reauth` (sign in again), with `hours_failing`. Only present after a write sign-in. |
+
+## To Do writes
+
+Microsoft Graph does not allow app-only writes to To Do (the Application column of the create and update task permissions says "Not supported"). Writes therefore use a delegated sign-in of one user, kept separate from the app-only read path:
+
+1. Register a single-tenant public client app (no secret, no redirect URI) with delegated `Tasks.ReadWrite` and `offline_access`, and allow public client flows.
+2. Open the integration, choose Configure, then Sign in for To Do writes. Enter the client ID, open the shown address on any device, enter the code and consent as that user, then press Submit.
+3. That user's To Do lists become writable. Other users' lists stay read-only.
+
+The refresh token is stored in Home Assistant's `.storage` (not in the config entry), refreshed daily so its 90-day sliding window never lapses, and rotated tokens are saved immediately. Only `invalid_grant` and `interaction_required` raise the "To Do write sign-in expired" repair. Network errors and Conditional Access blocks (AADSTS53003) are treated as transient: the token is kept and retried. Reads keep working whenever the write credential is down, and a failed write raises an error in the service call.
+
+Graph's `todoTask` resource has no assignee property, so assigning a task to a person is not available through this integration.
 
 ## Automations
 

@@ -13,6 +13,7 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN, LOOKAHEAD_DAYS, SCAN_INTERVAL
+from .delegated import DelegatedGraph
 from .graph import (
     GraphAuthError,
     GraphClient,
@@ -49,6 +50,8 @@ class Ms365Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.client = client
         self.mailboxes = mailboxes
         self.todo_users = todo_users
+        self.write: DelegatedGraph | None = None
+        self.write_user: str | None = None
 
     def _issue(self, key: str, target: str, active: bool) -> None:
         issue_id = f"{key}_{target}"
