@@ -1,0 +1,76 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+  merge_group:
+  schedule:
+    - cron: "17 5 * * *"
+
+jobs:
+  validate:
+    uses: Emkraan/ha-shared-workflows/.github/workflows/validate-integration.yml@main
+    # issues: write lets the shared workflow's scheduled-failure alert open and
+    # close its "Scheduled validation failing" issue.
+    permissions:
+      contents: read
+      issues: write
+    with:
+      hacs-category: integration
+
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: No em dashes
+        run: |
+          python3 - << 'PYEOF'
+          import sys, pathlib
+          DASHES = '\u2013\u2014\u2015'
+          SKIP = {'.git', '.github', 'node_modules', '__pycache__', 'dist', 'build', '.venv'}
+          found = False
+          for path in sorted(pathlib.Path('.').rglob('*.md')):
+              if any(p in SKIP for p in path.parts):
+                  continue
+              try:
+                  lines = path.read_text(encoding='utf-8', errors='replace').splitlines()
+              except Exception as e:
+                  print(f'::warning::Could not read {path}: {e}')
+                  continue
+              for lineno, line in enumerate(lines, 1):
+                  if any(ch in line for ch in DASHES):
+                      print(f'::error file={path},line={lineno}::Em/en dash found. Use a hyphen, comma, or colon.')
+                      found = True
+          if found:
+              sys.exit(1)
+          PYEOF
+
+  ruff:
+    name: Ruff
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install ruff
+        run: pip install ruff==0.17.6
+
+      - name: Ruff lint
+        run: ruff check .
+
+      - name: Ruff format
+        run: ruff format --check .
+
+  ci:
+    name: ci
+    needs: [validate, check, ruff]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Report pass
+        if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+        run: echo "All checks passed"
+      - name: Report fail
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: exit 1
