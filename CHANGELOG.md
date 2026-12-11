@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.4
+
+- After a To Do write the lists refresh again 30 and 90 seconds later, because Graph's app-only reads lag delegated writes by up to a minute.
+
 ## 2026.12.3
 
 - Fix: the write sign-in read the user from Graph `/me`, which the To Do scope does not allow. It now reads the user from the token claims.
