@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Microsoft 365 (app-only Graph)",
-        "description": "Enter the Entra app registration that Home Assistant signs in as. Calendar access is limited by Exchange to the mailboxes you grant; list the mailboxes and To Do users to expose.",
+        "description": "Enter the Entra app registration that Home Assistant signs in as. The client secret can be typed, or given as file:/path to a file that holds it. Calendar access is limited by Exchange to the mailboxes you grant; list the mailboxes and To Do users to expose.",
         "data": {
           "tenant_id": "Tenant ID",
           "client_id": "Application (client) ID",
@@ -22,6 +22,7 @@
     },
     "error": {
       "invalid_auth": "Microsoft rejected the tenant, client ID or secret.",
+      "secret_file": "The secret file could not be read.",
       "forbidden": "The app has no access to one of the listed mailboxes or users.",
       "not_found": "One of the listed mailboxes or users does not exist.",
       "cannot_connect": "Could not reach Microsoft Graph."
