@@ -35,18 +35,50 @@
   "options": {
     "step": {
       "init": {
+        "title": "Microsoft 365",
+        "description": "Reads use the app-only credential. To Do writes (add, edit, complete, delete) need a separate sign-in because Microsoft does not allow app-only writes.",
+        "menu_options": {
+          "lists": "Mailboxes and users",
+          "write_app": "Sign in for To Do writes",
+          "write_remove": "Remove the To Do write sign-in"
+        }
+      },
+      "lists": {
         "title": "Mailboxes and users",
         "data": {
           "mailboxes": "Mailboxes (calendars)",
           "todo_users": "Users (To Do lists)"
         }
+      },
+      "write_app": {
+        "title": "To Do write sign-in",
+        "description": "Enter the application (client) ID of the delegated public client app registration (svc-hazel-ms365-todo).",
+        "data": {
+          "write_client_id": "Application (client) ID"
+        }
+      },
+      "write_signin": {
+        "title": "Sign in to Microsoft",
+        "description": "On any device open {url} and enter the code {code}. Sign in as the user whose To Do lists should be writable, accept the permissions, then press Submit here. The code expires in 15 minutes."
+      },
+      "write_remove": {
+        "title": "Remove the To Do write sign-in",
+        "description": "The stored sign-in is deleted. Lists stay readable; add, edit, complete and delete stop working until you sign in again."
       }
     },
     "error": {
       "invalid_auth": "Microsoft rejected the stored credential.",
       "forbidden": "The app has no access to one of the listed mailboxes or users.",
       "not_found": "One of the listed mailboxes or users does not exist.",
-      "cannot_connect": "Could not reach Microsoft Graph."
+      "cannot_connect": "Could not reach Microsoft.",
+      "invalid_client": "Microsoft did not accept that client ID for the device code flow.",
+      "not_signed_in": "The sign-in is not finished yet. Complete it at the address, then press Submit.",
+      "signin_failed": "Microsoft rejected the sign-in."
+    },
+    "abort": {
+      "signin_expired": "The sign-in code expired or was declined. Start again.",
+      "cannot_connect": "Could not reach Microsoft.",
+      "signin_failed": "Microsoft did not return a usable sign-in."
     }
   },
   "issues": {
@@ -57,6 +89,23 @@
     "todo_forbidden": {
       "title": "No access to To Do for {target}",
       "description": "Microsoft Graph refused To Do access for {target}. Check that the app has the Tasks.Read.All application permission with admin consent."
+    },
+    "write_reauth": {
+      "title": "To Do write sign-in expired",
+      "description": "Microsoft rejected the stored sign-in used for To Do writes. Reads still work. Open the Microsoft 365 integration, choose Configure, then Sign in for To Do writes."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "write_credential": {
+        "name": "To Do write credential",
+        "state": {
+          "unknown": "Unknown",
+          "ok": "OK",
+          "transient": "Retrying",
+          "reauth": "Sign in again"
+        }
+      }
     }
   }
 }

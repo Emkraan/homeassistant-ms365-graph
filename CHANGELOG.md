@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.2
+
+- Optional To Do writes (create, update, complete, delete) through a delegated device code sign-in kept separate from the app-only read path.
+- Diagnostic sensor and repair issue for the write credential; transient failures never discard the token.
+
 ## 2026.12.1
 
 - The client secret field accepts `file:/path` so the secret can be delivered as a file.
