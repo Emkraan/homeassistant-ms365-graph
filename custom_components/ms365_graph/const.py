@@ -26,3 +26,4 @@ WRITE_SCOPE = "https://graph.microsoft.com/Tasks.ReadWrite offline_access"
 WRITE_REFRESH_INTERVAL = timedelta(hours=24)
 # AADSTS codes that mean "blocked right now" (Conditional Access), not "the token is dead".
 TRANSIENT_AADSTS = {53003}
+FOLLOWUP_DELAYS = (30, 90)  # seconds after a write

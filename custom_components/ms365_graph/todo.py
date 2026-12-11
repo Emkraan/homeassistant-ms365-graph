@@ -103,6 +103,7 @@ class Ms365Todo(CoordinatorEntity[Ms365Coordinator], TodoListEntity):
             self.coordinator.async_update_listeners()
             raise HomeAssistantError(f"Microsoft To Do write failed: {err}") from err
         self.coordinator.async_update_listeners()
+        self.coordinator.schedule_followup_refreshes()
 
     @staticmethod
     def _body(item: TodoItem) -> dict:

@@ -77,6 +77,8 @@ Microsoft Graph does not allow app-only writes to To Do (the Application column 
 
 The refresh token is stored in Home Assistant's `.storage` (not in the config entry), refreshed daily so its 90-day sliding window never lapses, and rotated tokens are saved immediately. Only `invalid_grant` and `interaction_required` raise the "To Do write sign-in expired" repair. Network errors and Conditional Access blocks (AADSTS53003) are treated as transient: the token is kept and retried. Reads keep working whenever the write credential is down, and a failed write raises an error in the service call.
 
+Because app-only reads lag delegated writes by up to a minute, the lists refresh again 30 and 90 seconds after each write.
+
 Graph's `todoTask` resource has no assignee property, so assigning a task to a person is not available through this integration.
 
 ## Automations

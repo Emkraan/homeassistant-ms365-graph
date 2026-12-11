@@ -10,9 +10,10 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import DOMAIN, LOOKAHEAD_DAYS, SCAN_INTERVAL
+from .const import DOMAIN, FOLLOWUP_DELAYS, LOOKAHEAD_DAYS, SCAN_INTERVAL
 from .delegated import DelegatedGraph
 from .graph import (
     GraphAuthError,
@@ -52,6 +53,17 @@ class Ms365Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.todo_users = todo_users
         self.write: DelegatedGraph | None = None
         self.write_user: str | None = None
+
+    def schedule_followup_refreshes(self) -> None:
+        """Refresh again shortly after a write: Graph app-only reads lag delegated writes."""
+
+        async def _refresh(_now) -> None:
+            await self.async_request_refresh()
+
+        for delay in FOLLOWUP_DELAYS:
+            cancel = async_call_later(self.hass, delay, _refresh)
+            if self.config_entry:
+                self.config_entry.async_on_unload(cancel)
 
     def _issue(self, key: str, target: str, active: bool) -> None:
         issue_id = f"{key}_{target}"
