@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Discussions
+    url: https://github.com/Emkraan/homeassistant-ms365-graph/discussions
+    about: Questions, ideas, and general discussion
+  - name: Microsoft Graph documentation
+    url: https://learn.microsoft.com/graph/overview
+    about: API behaviour, permissions and throttling reference

@@ -1,0 +1,61 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Microsoft 365 (app-only Graph)",
+        "description": "Enter the Entra app registration that Home Assistant signs in as. Calendar access is limited by Exchange to the mailboxes you grant; list the mailboxes and To Do users to expose.",
+        "data": {
+          "tenant_id": "Tenant ID",
+          "client_id": "Application (client) ID",
+          "client_secret": "Client secret",
+          "mailboxes": "Mailboxes (calendars)",
+          "todo_users": "Users (To Do lists)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Update the client secret",
+        "description": "The client secret was rejected or has expired. Enter a new one.",
+        "data": {
+          "client_secret": "Client secret"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Microsoft rejected the tenant, client ID or secret.",
+      "forbidden": "The app has no access to one of the listed mailboxes or users.",
+      "not_found": "One of the listed mailboxes or users does not exist.",
+      "cannot_connect": "Could not reach Microsoft Graph."
+    },
+    "abort": {
+      "already_configured": "This app registration is already configured.",
+      "reauth_successful": "The new secret was accepted."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Mailboxes and users",
+        "data": {
+          "mailboxes": "Mailboxes (calendars)",
+          "todo_users": "Users (To Do lists)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Microsoft rejected the stored credential.",
+      "forbidden": "The app has no access to one of the listed mailboxes or users.",
+      "not_found": "One of the listed mailboxes or users does not exist.",
+      "cannot_connect": "Could not reach Microsoft Graph."
+    }
+  },
+  "issues": {
+    "mailbox_forbidden": {
+      "title": "No access to mailbox {target}",
+      "description": "Microsoft Graph refused calendar access to {target}. Check the Exchange application access scope for the app registration."
+    },
+    "todo_forbidden": {
+      "title": "No access to To Do for {target}",
+      "description": "Microsoft Graph refused To Do access for {target}. Check that the app has the Tasks.Read.All application permission with admin consent."
+    }
+  }
+}

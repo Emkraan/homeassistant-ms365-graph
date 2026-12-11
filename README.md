@@ -1,2 +1,108 @@
-# homeassistant-ms365-graph
-Home Assistant integration for Microsoft 365 calendars and To Do lists using app-only Microsoft Graph access, so tokens never expire from a user sign-in.
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/Emkraan/homeassistant-ms365-graph/main/.github/homeassistant-ms365-graph.png" alt="Microsoft 365" width="128">
+
+# Microsoft 365 (Graph, app-only) for Home Assistant
+
+Calendars and To Do lists from Microsoft 365, read with an app registration instead of a user sign-in.
+
+[![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
+[![Release](https://img.shields.io/github/v/release/Emkraan/homeassistant-ms365-graph)](https://github.com/Emkraan/homeassistant-ms365-graph/releases)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.6%2B-blue.svg)](https://www.home-assistant.io)
+[![License](https://img.shields.io/github/license/Emkraan/homeassistant-ms365-graph)](LICENSE)
+
+⚠️ 🚨 **This is an unofficial integration and is not affiliated with or endorsed by Microsoft.** 🚨 ⚠️
+
+</div>
+
+## Table of contents
+
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Entities](#entities)
+- [Automations](#automations)
+- [Troubleshooting](#troubleshooting)
+- [How it works](#how-it-works)
+- [License](#license)
+
+## Features
+
+- Signs in as an Entra app registration (client credentials), so tokens never expire from a user session ending.
+- One calendar entity per calendar of every mailbox you list, shared mailboxes included.
+- Read-only To Do list entities per user you list.
+- Handles Graph throttling (honours `Retry-After`) and refreshes its own access token.
+- A reauth prompt when the client secret expires, and a repair card only when Graph really refuses access.
+- No third-party Python dependencies.
+
+## Requirements
+
+| Requirement | Detail |
+|---|---|
+| Home Assistant | 2025.6 or newer |
+| Entra app registration | Single tenant, with a client secret |
+| Calendars | Exchange application access (RBAC for Applications) for the listed mailboxes, or the Graph `Calendars.Read` application permission |
+| To Do | Graph `Tasks.Read.All` application permission with admin consent (read-only, and Microsoft offers no per-mailbox limit for it) |
+
+## Installation
+
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Emkraan&repository=homeassistant-ms365-graph&category=integration)
+
+1. In HACS, add `Emkraan/homeassistant-ms365-graph` as a custom repository of type Integration.
+2. Download it and restart Home Assistant.
+3. Add the integration under Settings, Devices and services.
+
+## Configuration
+
+Everything is set up in the UI. You provide the tenant ID, the application (client) ID and the client secret, then the mailboxes whose calendars to expose and the users whose To Do lists to expose. The mailboxes and users can be changed later from the integration's Configure button.
+
+To limit calendar access to specific mailboxes, do not grant `Calendars.Read` in Entra (that applies to every mailbox). Register the app in Exchange and assign the `Application Calendars.Read` role to it with a management scope that matches only those mailboxes (Exchange RBAC for Applications).
+
+## Entities
+
+| Platform | Entity | Notes |
+|---|---|---|
+| calendar | one per calendar | Name is the mailbox name plus the calendar name. State is on while an event is running. |
+| todo | one per To Do list | Read-only. Shows open tasks. |
+
+## Automations
+
+```yaml
+automation:
+  - alias: Remind before a calendar event
+    triggers:
+      - trigger: calendar
+        event: start
+        offset: "-0:15:0"
+        entity_id: calendar.yambee_calendar
+    actions:
+      - action: notify.notify
+        data:
+          message: "{{ trigger.calendar_event.summary }} starts in 15 minutes"
+```
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Reauth prompt appears | The client secret expired or was rotated | Enter the new secret in the prompt |
+| Repair: no access to mailbox | Exchange denies the app for that mailbox | Add the mailbox to the app's Exchange management scope |
+| Repair: no access to To Do | `Tasks.Read.All` missing or not consented | Grant and admin-consent it |
+| Entities missing | Mailbox or user not listed | Add it under Configure |
+
+Debug logging:
+
+```yaml
+logger:
+  logs:
+    custom_components.ms365_graph: debug
+```
+
+## How it works
+
+The integration requests a token from the Microsoft identity platform with the client credentials grant and the `.default` scope, caches it, and refreshes it before expiry. Every 15 minutes it lists each configured mailbox's calendars and reads the next 14 days with `calendarView`, and lists each configured user's To Do lists and open tasks. Calendar views for arbitrary date ranges are fetched live. Throttled responses (429, 503, 504) are retried after the `Retry-After` delay.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
