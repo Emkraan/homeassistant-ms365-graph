@@ -14,6 +14,15 @@ from .const import GRAPH_URL, LOGIN_URL, MAX_RETRIES, SCOPE
 _LOGGER = logging.getLogger(__name__)
 
 
+def read_secret(value: str) -> str:
+    """Return the client secret; a value of the form file:/path is read from that file."""
+    value = value.strip()
+    if value.startswith("file:"):
+        with open(value[5:], encoding="utf-8") as handle:
+            return handle.read().strip()
+    return value
+
+
 class GraphError(Exception):
     """Any Graph or token failure."""
 

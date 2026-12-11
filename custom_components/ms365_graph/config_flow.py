@@ -25,6 +25,7 @@ from .graph import (
     GraphError,
     GraphForbiddenError,
     GraphNotFoundError,
+    read_secret,
 )
 
 _LIST = TextSelector(TextSelectorConfig(multiple=True))
@@ -36,11 +37,15 @@ def _clean(values: list[str] | None) -> list[str]:
 
 async def _validate(hass, data: Mapping[str, Any]) -> dict[str, str]:
     """Return an errors dict (empty when the credential and scopes work)."""
+    try:
+        secret = await hass.async_add_executor_job(read_secret, data[CONF_CLIENT_SECRET])
+    except OSError:
+        return {"base": "secret_file"}
     client = GraphClient(
         async_get_clientsession(hass),
         data[CONF_TENANT_ID],
         data[CONF_CLIENT_ID],
-        data[CONF_CLIENT_SECRET],
+        secret,
     )
     try:
         for mailbox in data.get(CONF_MAILBOXES, []):

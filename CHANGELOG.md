@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.1
+
+- The client secret field accepts `file:/path` so the secret can be delivered as a file.
+
 ## 2026.12.0
 
 - Initial release: app-only (client credentials) Microsoft Graph access, so nothing depends on a user sign-in that can expire.
