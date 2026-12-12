@@ -44,10 +44,14 @@
         }
       },
       "lists": {
-        "title": "Mailboxes and users",
+        "title": "Mailboxes, users and hidden lists",
         "data": {
           "mailboxes": "Mailboxes (calendars)",
-          "todo_users": "Users (To Do lists)"
+          "todo_users": "Users (To Do lists)",
+          "excluded_lists": "Lists to hide (To Do)"
+        },
+        "data_description": {
+          "excluded_lists": "One entry per list: a list name to hide it for every user, or user|list name (user or user@domain) to hide it for one user. Hidden lists are not fetched and their entities are removed."
         }
       },
       "write_app": {

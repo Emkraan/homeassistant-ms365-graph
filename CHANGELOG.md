@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.6
+
+- New option "Lists to hide" in the integration options: name a To Do list (or `user|list name`) to stop it being fetched and to remove its entities, so hidden lists no longer come back after a reload.
+
 ## 2026.12.5
 
 - Replaced the integration icon with an original drawing (the previous one resembled a Microsoft product logo, which this project has no right to ship).

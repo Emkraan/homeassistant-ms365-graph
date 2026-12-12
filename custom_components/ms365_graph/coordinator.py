@@ -14,6 +14,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN, FOLLOWUP_DELAYS, LOOKAHEAD_DAYS, SCAN_INTERVAL
+from .filters import is_excluded
 from .delegated import DelegatedGraph
 from .graph import (
     GraphAuthError,
@@ -44,6 +45,7 @@ class Ms365Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         client: GraphClient,
         mailboxes: list[str],
         todo_users: list[str],
+        excluded_lists: list[str] | None = None,
     ) -> None:
         super().__init__(
             hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=SCAN_INTERVAL
@@ -51,6 +53,7 @@ class Ms365Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.client = client
         self.mailboxes = mailboxes
         self.todo_users = todo_users
+        self.excluded_lists = excluded_lists or []
         self.write: DelegatedGraph | None = None
         self.write_user: str | None = None
 
@@ -96,6 +99,7 @@ class Ms365Coordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_update_data(self) -> dict[str, Any]:
         calendars: dict[str, dict] = {}
         todo: dict[str, dict] = {}
+        excluded: set[str] = set()
         now = datetime.now(UTC)
         failures = 0
         targets = len(self.mailboxes) + len(self.todo_users)
@@ -124,6 +128,9 @@ class Ms365Coordinator(DataUpdateCoordinator[dict[str, Any]]):
                 try:
                     lists = await self.client.get_all(f"/users/{user}/todo/lists")
                     for lst in lists:
+                        if is_excluded(user, lst.get("displayName", "Tasks"), self.excluded_lists):
+                            excluded.add(f"{user}|{lst['id']}")
+                            continue
                         tasks = await self.client.get_all(
                             f"/users/{user}/todo/lists/{lst['id']}/tasks",
                             {"$filter": "status ne 'completed'", "$top": "100"},
@@ -145,4 +152,4 @@ class Ms365Coordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise ConfigEntryAuthFailed(str(err)) from err
         if targets and failures == targets:
             raise UpdateFailed("Every Graph request failed")
-        return {"calendars": calendars, "todo": todo}
+        return {"calendars": calendars, "todo": todo, "excluded": excluded}

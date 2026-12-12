@@ -12,10 +12,12 @@ from homeassistant.components.todo import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import Ms365ConfigEntry
+from .const import DOMAIN
 from .coordinator import Ms365Coordinator
 from .delegated import GraphReauthError
 from .graph import GraphError
@@ -34,6 +36,11 @@ async def async_setup_entry(
 ) -> None:
     """Create a todo entity per list."""
     coordinator = entry.runtime_data
+    registry = er.async_get(hass)
+    for key in coordinator.data.get("excluded", ()):
+        entity_id = registry.async_get_entity_id("todo", DOMAIN, f"ms365_graph_todo_{key}")
+        if entity_id:
+            registry.async_remove(entity_id)
     async_add_entities(Ms365Todo(coordinator, key) for key in coordinator.data["todo"])
 
 

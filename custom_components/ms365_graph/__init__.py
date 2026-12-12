@@ -15,6 +15,7 @@ from homeassistant.helpers.storage import Store
 from .const import (
     CONF_CLIENT_ID,
     CONF_CLIENT_SECRET,
+    CONF_EXCLUDED_LISTS,
     CONF_MAILBOXES,
     CONF_TENANT_ID,
     CONF_TODO_USERS,
@@ -59,6 +60,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: Ms365ConfigEntry) -> boo
         client,
         entry.options.get(CONF_MAILBOXES, entry.data.get(CONF_MAILBOXES, [])),
         entry.options.get(CONF_TODO_USERS, entry.data.get(CONF_TODO_USERS, [])),
+        entry.options.get(CONF_EXCLUDED_LISTS, []),
     )
     await _setup_write(hass, entry, coordinator)
     await coordinator.async_config_entry_first_refresh()

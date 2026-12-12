@@ -9,6 +9,7 @@ CONF_CLIENT_ID = "client_id"
 CONF_CLIENT_SECRET = "client_secret"
 CONF_MAILBOXES = "mailboxes"
 CONF_TODO_USERS = "todo_users"
+CONF_EXCLUDED_LISTS = "excluded_lists"
 
 GRAPH_URL = "https://graph.microsoft.com/v1.0"
 LOGIN_URL = "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token"
