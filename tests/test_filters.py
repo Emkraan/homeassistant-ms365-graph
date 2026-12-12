@@ -18,7 +18,9 @@ def test_name_applies_to_every_user():
 def test_user_scoped_entry():
     ex = ["nicole.pierre|shopping list"]
     assert f.is_excluded("Nicole.Pierre@emkraan.com", "Shopping List", ex)
-    assert f.is_excluded("nicole.pierre@emkraan.com", "Shopping List", ["nicole.pierre@emkraan.com|shopping list"])
+    assert f.is_excluded(
+        "nicole.pierre@emkraan.com", "Shopping List", ["nicole.pierre@emkraan.com|shopping list"]
+    )
     assert not f.is_excluded("richard.pierre@emkraan.com", "Shopping List", ex)
 
 
