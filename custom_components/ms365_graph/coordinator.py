@@ -14,8 +14,8 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN, FOLLOWUP_DELAYS, LOOKAHEAD_DAYS, SCAN_INTERVAL
-from .filters import is_excluded
 from .delegated import DelegatedGraph
+from .filters import is_excluded
 from .graph import (
     GraphAuthError,
     GraphClient,
