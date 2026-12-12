@@ -55,7 +55,7 @@ Calendars and To Do lists from Microsoft 365, read with an app registration inst
 
 ## Configuration
 
-Everything is set up in the UI. The client secret field takes either the secret itself or `file:/path/to/secret` to read it from a file Home Assistant can access. You provide the tenant ID, the application (client) ID and the client secret, then the mailboxes whose calendars to expose and the users whose To Do lists to expose. The mailboxes and users can be changed later from the integration's Configure button.
+Everything is set up in the UI. The client secret field takes either the secret itself or `file:/path/to/secret` to read it from a file Home Assistant can access. You provide the tenant ID, the application (client) ID and the client secret, then the mailboxes whose calendars to expose and the users whose To Do lists to expose. The mailboxes and users can be changed later from the integration's Configure button. Configure also has Lists to hide: one entry per To Do list, either a list name (hidden for every user) or `user|list name`. Hidden lists are not fetched and their entities are removed, which also removes duplicates when two users share a list.
 
 To limit calendar access to specific mailboxes, do not grant `Calendars.Read` in Entra (that applies to every mailbox). Register the app in Exchange and assign the `Application Calendars.Read` role to it with a management scope that matches only those mailboxes (Exchange RBAC for Applications).
 

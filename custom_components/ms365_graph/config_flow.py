@@ -17,6 +17,7 @@ from homeassistant.helpers.selector import TextSelector, TextSelectorConfig
 from .const import (
     CONF_CLIENT_ID,
     CONF_CLIENT_SECRET,
+    CONF_EXCLUDED_LISTS,
     CONF_MAILBOXES,
     CONF_TENANT_ID,
     CONF_TODO_USERS,
@@ -27,6 +28,7 @@ from .const import (
     LOGIN_URL,
     WRITE_SCOPE,
 )
+from .filters import clean_exclusions
 from .graph import (
     GraphAuthError,
     GraphClient,
@@ -173,18 +175,21 @@ class Ms365OptionsFlow(OptionsFlow):
                 **entry.options,
                 CONF_MAILBOXES: _clean(user_input.get(CONF_MAILBOXES)),
                 CONF_TODO_USERS: _clean(user_input.get(CONF_TODO_USERS)),
+                CONF_EXCLUDED_LISTS: clean_exclusions(user_input.get(CONF_EXCLUDED_LISTS)),
             }
             errors = await _validate(self.hass, {**entry.data, **opts})
             if not errors:
                 return self.async_create_entry(data=opts)
         cur_m = entry.options.get(CONF_MAILBOXES, entry.data.get(CONF_MAILBOXES, []))
         cur_t = entry.options.get(CONF_TODO_USERS, entry.data.get(CONF_TODO_USERS, []))
+        cur_x = entry.options.get(CONF_EXCLUDED_LISTS, [])
         return self.async_show_form(
             step_id="lists",
             data_schema=vol.Schema(
                 {
                     vol.Optional(CONF_MAILBOXES, default=cur_m): _LIST,
                     vol.Optional(CONF_TODO_USERS, default=cur_t): _LIST,
+                    vol.Optional(CONF_EXCLUDED_LISTS, default=cur_x): _LIST,
                 }
             ),
             errors=errors,
