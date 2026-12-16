@@ -11,6 +11,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import Ms365ConfigEntry
 from .coordinator import Ms365Coordinator, parse_graph_time
+from .organizer import build_description
 
 
 def to_event(raw: dict) -> CalendarEvent:
@@ -20,7 +21,7 @@ def to_event(raw: dict) -> CalendarEvent:
         start=parse_graph_time(raw["start"], all_day),
         end=parse_graph_time(raw["end"], all_day),
         summary=raw.get("subject") or "(no title)",
-        description=raw.get("bodyPreview") or None,
+        description=build_description(raw),
         location=(raw.get("location") or {}).get("displayName") or None,
         uid=raw.get("id"),
     )

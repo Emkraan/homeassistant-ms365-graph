@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.7
+
+- Calendar events organized by someone other than the mailbox owner now start their description with a line `Organizer: Name <address>`, so consumers of `calendar.get_events` can tell who created or invited. Events the owner organized keep their description unchanged.
+
 ## 2026.12.6
 
 - New option "Lists to hide" in the integration options: name a To Do list (or `user|list name`) to stop it being fetched and to remove its entities, so hidden lists no longer come back after a reload.

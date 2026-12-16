@@ -118,6 +118,8 @@ logger:
 
 The integration requests a token from the Microsoft identity platform with the client credentials grant and the `.default` scope, caches it, and refreshes it before expiry. Every 15 minutes it lists each configured mailbox's calendars and reads the next 14 days with `calendarView`, and lists each configured user's To Do lists and open tasks. Calendar views for arbitrary date ranges are fetched live. Throttled responses (429, 503, 504) are retried after the `Retry-After` delay.
 
+Events the mailbox owner did not organize (for example invitations) start their description with one line `Organizer: Name <address>` (the name or the address alone if only one is known), followed by the usual body preview on the next line. Events the owner organized keep their description unchanged. Home Assistant calendar events have no organizer field, so this line is how `calendar.get_events` exposes it.
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
