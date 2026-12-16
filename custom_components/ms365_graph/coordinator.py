@@ -26,7 +26,9 @@ from .graph import (
 
 _LOGGER = logging.getLogger(__name__)
 
-_EVENT_SELECT = "id,subject,start,end,isAllDay,location,bodyPreview,isCancelled"
+_EVENT_SELECT = (
+    "id,subject,start,end,isAllDay,location,bodyPreview,isCancelled,organizer,isOrganizer"
+)
 
 
 def parse_graph_time(value: dict[str, str], all_day: bool):
