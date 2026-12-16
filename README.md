@@ -90,7 +90,7 @@ automation:
       - trigger: calendar
         event: start
         offset: "-0:15:0"
-        entity_id: calendar.yambee_calendar
+        entity_id: calendar.jane_doe_calendar
     actions:
       - action: notify.notify
         data:
